@@ -10,12 +10,9 @@ Update this file when a stage is reshaped, a budget changes, or an open decision
 
 ## 1. What uwui is
 
-A UI framework in Rust, GPU-rendered, for the desktop, Linux, Windows and macOS, Android phones
-and televisions, and the web; iOS once a project of the owner's is accepted by Apple, tvOS after a
-trial; under MIT OR Apache-2.0
-([ADR-0181](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0181-uwuis-scope.md),
-[ADR-0190](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0190-uwuis-requirements.md),
-[ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
+A UI framework in Rust, GPU-rendered, under MIT OR Apache-2.0. Its 1.0 is for its owner's own
+projects, on Linux, Windows and Android phones; the public launch, macOS whole, the web, televisions,
+iOS and tvOS come after it ([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)).
 
 - The base of its owner's applications, and of the editor and games of SlimeEngine, which
   depends on uwui, never the reverse; and of the owner's desktop: its shell, Hollow, its login and
@@ -33,15 +30,21 @@ trial; under MIT OR Apache-2.0
   A host that opens its own device, as uwui's desktop host does since SlimeEngine's M6d.7a1,
   handles its loss: wgpu cannot be asked, and raises errors for what the host makes after the loss,
   which it ignores then.
-- The same look on every platform, from themes in files; the behaviours that each platform's users
-  expect. Its core ships one sober look, a start; Glass, Material 3 Expressive and Pro are official
-  themes, each a crate of its own; nothing is chosen in silence ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md), [ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)).
-- An application ports with no line written for one platform ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
+- The same look on every platform; the behaviours that each platform's users expect. uwui ships one
+  sober look, a start, and its components work with none; every other look is its program's
+  ([ADR-0356](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0356-one-base-look-in-uwui-every-other-look-its-programs.md)).
+- General needs alone: a component that one program asks, a terminal or a view of conversations, is
+  built by that program on uwui's public contract
+  ([ADR-0355](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0355-a-heavy-component-built-by-the-program-that-asks-it-on-uwuis-public-contract.md)).
+- One code for Linux and Windows, no line written for one of them.
+- Never aimed at one maker of GPUs, nor is any application on it: it asks the device what it can do
+  ([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)). Really run on AMD's GPUs and on two drivers that draw on the CPU,
+  lavapipe and WARP; NVIDIA's and Intel's untried.
 - Read and driven by agents, through one core for agents and its MCP server; a user's own agents
   use a finished application through the actions that it declares once ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md), [ADR-0218](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0218-one-core-for-agents-in-uwui.md)).
-- Paid for by its patrons, through GitHub Sponsors or Open Collective, from its 1.0; no other paid
-  offer ([ADR-0214](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0214-the-engine-under-a-licence-of-its-own-with-a-royalty.md)).
-- Public and adopted widely at its 1.0, judged as a whole against GPUI with gpui-kit, Flutter and
+- Paid for by its patrons, through GitHub Sponsors or Open Collective, from its public launch; no
+  other paid offer ([ADR-0214](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0214-the-engine-under-a-licence-of-its-own-with-a-royalty.md)).
+- Announced after its 1.0, then judged as a whole against GPUI with gpui-kit, Flutter and
   Jetpack Compose, SwiftUI, Electron and Tauri, Qt and Slint.
 
 ## 2. Quality bar
@@ -53,15 +56,17 @@ trial; under MIT OR Apache-2.0
   ([ADR-0170](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0170-applications-on-the-ui-framework.md),
   [ADR-0171](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0171-effects-of-the-interface.md)).
 - Writing an application: no longer, and with no more concepts to learn, than with GPUI and
-  gpui-kit, and better on what they lack: a change of the look or of the layout seen without
-  compiling again, the start, memory, power at rest and in motion, Android and the web, agents.
+  gpui-kit, and better on what they lack: a change of the look, or of a game's screens, seen without
+  compiling again, the start, memory, power at rest and in motion, Android, agents.
   Judged on whole programs, and on screens of reference chosen before the work and never tuned for.
-- Porting: more easily than with Electron or GPUI, to Linux, Windows, macOS and the web, then iOS
-  and Android as far as phones allow ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
+- Games' interfaces, four families chosen by the owner on 2026-12-24: Persona 5 and Metaphor:
+  ReFantazio, for menus of a strong identity in motion; Cyberpunk 2077 and GTA VI, for a HUD within the
+  world; Baldur's Gate 3 and Civilization, for dense screens by mouse and by gamepad; Wuthering Waves,
+  for menus of characters. None publishes what its interface costs a frame: they are judged by eye.
 - Agents: they succeed with uwui at least as often as with the best rival, on fewer tokens
   ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
-- Measured as SlimeEngine is: the light sensor, blind tests by people, compiling's budgets and
-  hours without a crash ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)).
+- Measured as SlimeEngine is, the blind tests by people at the public launch: the light sensor,
+  compiling's budgets and hours without a crash ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)).
 
 ### Screens of reference
 
@@ -86,13 +91,11 @@ beside their figures, and change with their versions: each figure names its vers
 The rivals were narrowed on 2026-11-06 to those that aim at what uwui aims at
 ([ADR-0201](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0201-the-rivals-narrowed.md)).
 
-A fifth screen, rich in effects, comes in the first stage beside uwui's first material of glass:
-glass over moving content, a background blurred, shapes that morph, a transition on springs from
-one screen to the next. The owner chooses it before any work on it; the proposal is Opium's screen of
-the song playing, in its Glass theme. Its rivals are those that can draw it: Flutter, Compose,
-Electron, and SwiftUI with Apple's glass on macOS; beside it, a table of what each rival can draw.
-Before 1.0, a *gallery*: mock-ups of the market chosen with the owner, which uwui reproduces, each
-judged image against mock-up, with its frame's cost ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
+A fifth screen, rich in effects, joins them: glass over moving content, a background blurred, shapes
+that morph, a transition on springs from one screen to the next. The owner chooses it before any work
+on it, at Stage 2's start: that stage's pause menu, or Opium's screen of the song playing. Its rivals
+are those that can draw it: Flutter, Compose, Electron, and SwiftUI on macOS. The gallery of the
+market's mock-ups comes with the public launch.
 
 #### The bar of each screen
 
@@ -146,10 +149,12 @@ Zed's file, Zed itself:
 
 ### Machines
 
-- The high tier: the class of an RX 6900 XT, 8 cores, 32 GB, a display at 3840 × 2160 and 240 Hz:
+- The high tier: the class of an RX 6900 XT, 8 cores, 32 GB, the owner's machine until 2026-12-18; the
+  present one, an RX 9070 XT and a Ryzen 7 7800X3D, checks a budget only once calibrated against it,
+  when the owner says that it is at rest
+  ([ADR-0335](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0335-budgets-kept-on-the-rx-6900-xt-checked-on-the-measuring-machine-through-ratios-measured-on-the-engines-own-benchmarks.md)); a display at 3840 × 2160 and 240 Hz:
   4.17 ms a frame. Frames follow the display, 60 to 240 a second and beyond.
-- The desktop's lowest: a Raspberry Pi 5, or an old computer without a Vulkan GPU, drawn by a light
-  renderer on the CPU, its effects reduced. The owner's very modest laptop is measured first: an
+- The desktop's lowest, at the 1.0: the owner's very modest laptop, not measured yet: an
   HP Laptop 17-ca2xxx, an AMD Athlon Silver 3050U (Zen, 2 cores at 1.4 to 3.2 GHz, 1 MiB of L2
   and 4 MiB of L3 cache) and its integrated Radeon (Vega) on amdgpu, 4 GiB of DDR4 on one module,
   a single channel at 2,400 MT/s, its second slot empty, 3.25 GiB of it left to programs; Ethernet,
@@ -157,13 +162,13 @@ Zed's file, Zed itself:
   rate, its storage and its Vulkan driver are not yet known.
 - Phones: an entry-level Android 14 phone, of the class of a Helio G99, 4 GB, a screen at 90 Hz,
   not measured; the owner's Pixel measures phones.
-- The web: both of them in a browser, Chrome and Firefox on the laptop, Chrome on the phone, the
-  first load over Chrome's "slow 4G" profile.
-- The handheld tier: the owner's Steam Deck.
-- Televisions: a Xiaomi TV Box S of the third generation (Amlogic, 2 GB, a Mali-G310, Google TV),
+- The handheld tier: the owner's Steam Deck, 1280 × 800.
+- After the 1.0: a computer without Vulkan nor Direct3D 12, drawn on the CPU; the web, on the laptop
+  and the phone in a browser, the first load over Chrome's "slow 4G" profile.
+- Televisions, after the 1.0: a Xiaomi TV Box S of the third generation (Amlogic, 2 GB, a Mali-G310, Google TV),
   the lowest box supported, not yet at hand; the owner's Apple TV 4K of 2022 (A15) for tvOS
   ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- Apple's: a Mac with Apple's chips checks macOS and builds for iOS and tvOS; none is at hand, and
+- Apple's, after the 1.0: a Mac with Apple's chips checks macOS and builds for iOS and tvOS; none is at hand, and
   macOS's checks by hand are debt until one is ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
 
 ### Budgets
@@ -173,17 +178,17 @@ A budget missed is debt until it is met. No application runs on uwui yet; its de
 | Budget | Figure | Measured by |
 |---|---|---|
 | At rest | 0 frames and 0 own wake-ups a second; a caret that blinks stops after 10 s without input | every thread's context switches over 10 s, on each compositor of the series ([ADR-0185](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0185-rest-checked-in-ci.md), [ADR-0195](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0195-a-series-of-headless-compositors.md)) |
+| A game's interface | a HUD, what it adds to the game's frame: 0.5 ms of GPU on each tier's own machine, 3840 × 2160 on the high tier and 1280 × 800 on the Steam Deck ([ADR-0245](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0245-the-interfaces-gpu-budget-counts-what-it-adds-to-the-frame.md)); a pause menu, a budget of its own, set at the end of Stage 1 from paths, a mask and a blur timed on both; no allocation at a frame once steady | the HUD and the menu of Stage 2, on a scene that stands for the game's |
 | Input to present | at the 99th percentile, 1 frame, 4.17 ms on the high tier, at rest; in motion, the next image, a refresh of the display plus the frame's work; input to shown measured beside it ([ADR-0189](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0189-first-measures-of-time.md), [ADR-0309](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0309-input-to-shown-measured-beside-input-to-present-in-motion-an-input-reaches-the-next-image.md)) | a person's input given through the compositor, `input to present` in a trace; the desktop host by SlimeEngine's `scripts/host-cost.py` |
 | Start | a typical application on the high tier, warm, to its first useful frame, 100 ms; cold, 500 ms ([ADR-0190](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0190-uwuis-requirements.md), [ADR-0192](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0192-the-budget-of-a-cold-start.md)) | the log's times, and the launch timed by `hyperfine` |
-| Size and changes | a typical application on the high tier: at most 100 MB resident at rest, a binary of at most 20 MB, a change of its interface seen within 2 s ([ADR-0190](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0190-uwuis-requirements.md)) | the four programs of the first stage, and the application measured against the rivals |
-| The package for the web | at most 1 MB of WebAssembly compressed with brotli, fonts apart; provisional until the web's trial ([ADR-0181](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0181-uwuis-scope.md)) | the web's trial |
+| Size and changes | a typical application on the high tier: at most 100 MB resident at rest, a binary of at most 20 MB, a change of its interface seen within 2 s ([ADR-0190](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0190-uwuis-requirements.md)) | the programs ported, Stages 3 to 6 |
 | Power | each effect at rest and in motion, the GPU's and the CPU's, on the owner's machine and on a modest one ([ADR-0171](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0171-effects-of-the-interface.md)); its figure from the lead, below | decided with the effects |
-| The lead | on each machine and screen, a program's *own cost*, what it adds above a *blank window* that only clears and presents, is at most a third of the best rival's: memory, the start, the processor, power, a frame's time and the package's size; at rest and from input to present, the blank window's figure ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)) | the blank window measured beside each screen, from SlimeEngine's M6d.7 |
-| Porting | an application on uwui's APIs alone runs on Linux, Windows, macOS and the web with no line written for one platform; on Android and iOS, only its package's configuration and permissions differ; a couch screen's lines counted apart, as a form factor's ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)); provisional until the trials of Android, the web and iOS ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)) | the small application of 1.0 on each platform: its lines for that platform, the steps from `uwui new` to a package installed, the package's size, against Electron, Tauri, Flutter, GPUI and Compose Multiplatform |
+| The lead | on each machine and screen, subtract from each program the cost of a *blank window* that only clears and presents: what is left of uwui's, its *own cost*, is at most a third of the best rival's: memory, the start, the processor, power, a frame's time and the package's size; at rest and from input to present, the blank window's figure ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)). Where the rival's own cost is within the measures' noise, beating the line is the bar ([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)). Known debt: "Hello, World!"'s memory, where Slint's whole program takes 39.8 MB and uwui's blank window alone 32.4 | the blank window measured beside each screen, from SlimeEngine's M6d.7 |
+| Porting | an application on uwui's APIs alone runs on Linux and Windows with no line written for one of them; on Android, a phone's screens and its package apart ([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)) | each program ported |
 | Input to photon | timed by a light sensor on the screen, so that the rivals compare from outside ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)) | the light sensor's bench, from SlimeEngine's Stage 6e |
 | Compiling | SlimeEngine's budgets of compiling, applied to an application on uwui; their figures for an application weighed at SlimeEngine's M6d.10b ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md), [ADR-0220](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0220-the-roadmap-reshaped-by-the-market.md)) | at each milestone, on the high tier |
 | Hours without a crash | at least 99.9 % of an application's hours of use without a crash, no work lost after one ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)) | the hours and crashes counted on the machine |
-| Agents | an *agent bench*: a screen from a mock-up, a feature added, a bug fixed, a port to the web, given to the same agents in the same words with uwui and with GPUI and gpui-kit, Flutter, Compose, Electron, Tauri and Slint; at least the best rival's success, on fewer tokens; provisional ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)) | success, tries, tokens and time, with the models, their versions and the date, at each release |
+| Agents | at the public launch, an *agent bench*: a screen from a mock-up, a feature added, a bug fixed, a port to the web, given to the same agents in the same words with uwui and with GPUI and gpui-kit, Flutter, Compose, Electron, Tauri and Slint; at least the best rival's success, on fewer tokens; provisional ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)) | success, tries, tokens and time, with the models, their versions and the date |
 
 The interface's GPU time and a list's frame, which SlimeEngine's editor shares, stay in
 [SlimeEngine's quality bar](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/ROADMAP.md#4-quality-bar)
@@ -199,32 +204,22 @@ until its milestone M6d.10a decides their home.
   Xvfb, and on Windows by hand
   ([ADR-0195](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0195-a-series-of-headless-compositors.md)).
 - Variable refresh rates, checked by hand: no headless compositor emulates them.
-- macOS aimed at for 1.0, as Linux and Windows: built and tested in CI on Apple's chips, checked by
-  hand on a Mac with Apple's chips, never in a virtual machine; the documentation names the last
-  check by hand and its date, or says that none was made
-  ([ADR-0173](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0173-the-platforms-of-applications.md),
-  [ADR-0196](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0196-checks-by-hand-on-macos.md),
-  [ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md),
+- macOS built and tested in CI on Apple's chips, its window alone at the 1.0: no key is read there, and
+  the 1.0's documents say so ([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)). Its checks by hand, on a Mac with Apple's
+  chips, never in a virtual machine, come with the rest of it
+  ([ADR-0196](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0196-checks-by-hand-on-macos.md),
   [ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- iOS a target of 1.0 once a minimal build of Aerith passes Apple's review for TestFlight; until
-  then, a trial on Xcode's simulator. iOS 17 at least; frame times, power, touch and VoiceOver on an
-  iPhone before 1.0; iPadOS's stylus, pointer and windows debt ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- Android TV aimed at for 1.0, Google's quality checklist for TV apps met: the D-pad, Back and the
-  media keys, the screen kept on while a video plays, TalkBack driven by the D-pad, 32-bit builds,
-  the memory of low-memory boxes ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- tvOS built in CI from the move; a trial after the first stage decides whether it is a target of
-  1.0 or after ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
+- uwui's core built for the web in CI, so that nothing closes the way to it; the web itself after the
+  1.0, through WebGPU alone.
 - Colour: one way to blend, in sRGB's encoding, on every target; SDR white at 1.0, the display's
   headroom applied at the end; a colour description on every surface, image and plane; floats
-  only while content asks ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)).
-- Blind tests by people: an application's captures compared with its rivals' without knowing which
+  only while content asks; headroom and floats come with HDR images, after the 1.0 ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)).
+- Blind tests by people, at the public launch: an application's captures compared with its rivals' without knowing which
   is which ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)).
-- No look imposed: `uwui new` asks which look, uwui's own, Plain, Glass, Material 3 Expressive or
-  Pro; each root is given its look, never by default
-  ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md)); a test of signature checks that applications on uwui are not recognised by their look
-  ([ADR-0215](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0215-the-engine-measured-against-the-market.md)).
-- The official themes' images of reference run in uwui's CI: a change that breaks one is refused
-  ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
+- No look imposed: each root names its look or names none, never by default
+  ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md),
+  [ADR-0356](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0356-one-base-look-in-uwui-every-other-look-its-programs.md)).
+- The base look's images of reference run in CI: a change that breaks one is refused.
 - A user's agents: consent agent by agent, each action through the interface's own commands, undone
   and logged, no secret given ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
 - Content from outside read within limits of size, memory and time, fuzzed, and never crashing.
@@ -234,11 +229,14 @@ until its milestone M6d.10a decides their home.
 
 | Topic | Candidates | Decided at |
 |---|---|---|
-| Games' interfaces, HUD, inventories, dialogues and interfaces within the world | uwui's core with a layer of the engine's, the direction that [SlimeEngine's ADR-0209](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0209-platforms-the-editor-and-agents.md) takes, confirmed by a measure of *Hunna Wood*'s HUD and a menu driven by a gamepad, [as the engine proposes it](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/uwui-needs.md#for-m6d10); a framework of their own if it fails | SlimeEngine's M6d.10 |
-| How vector shapes are drawn | by measurement: tessellated on the CPU, distance fields, or stencil then cover | the first stage's drawing |
-| iOS a target of 1.0 | yes, if a minimal build of Aerith passes Apple's review for TestFlight; a trial alone otherwise ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)) | Aerith's review |
-| tvOS a target of 1.0, or after it | its focus mirrored to the system's focus engine; App Review's verdict on an interface drawn by the application ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)) | the tvOS trial's report, after the first stage |
-| Glass over a plane that uwui cannot read on Apple's platforms | the system's glass as one step of the fallback, taken by the owner; the steps' order with uwui's own ([ADR-0235](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0235-content-from-outside-the-tree.md)) | the whole element, after the first stage |
+| Games' interfaces on uwui's core with a layer of the engine's, or a framework of their own | the core, the direction that [SlimeEngine's ADR-0209](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0209-platforms-the-editor-and-agents.md) takes, confirmed by [the engine's measure](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/uwui-needs.md#the-measure-of-games-interfaces) | Stage 2's end |
+| What uwui and Yuna give each other | Yuna's Vulkan device, one queue shared under its lock, its images and its clock; [uwui#3](https://github.com/HoneySlatt/uwui/issues/3) | now, on paper |
+| How vector shapes are drawn | by measurement: tessellated on the CPU, distance fields, or stencil then cover | Stage 1's end, timed on the Steam Deck |
+| The fifth screen of reference | Stage 2's pause menu, or Opium's song playing | Stage 2's start |
+| What the pause menu may cost | a budget apart from the HUD's: the game behind it is still | Stage 1's end |
+| The components held by the freeze | the core alone is frozen; which components follow, and when, by their use | the 1.0 |
+| iOS, tvOS and Android TV | with Aerith, once Apple's review accepts a minimal build of it ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)) | after the 1.0 |
+| Glass over a plane that uwui cannot read on Apple's platforms | the system's glass as one step of the fallback, taken by the owner ([ADR-0235](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0235-content-from-outside-the-tree.md)) | after the 1.0, with the whole element |
 
 ## 4. Stages
 
@@ -331,29 +329,47 @@ scale and frames drawn just in time come at M6d.7a2, then X11, Windows and macOS
 [ADR-0271](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0271-frames-on-the-platforms-signal-drawn-just-in-time-none-at-rest.md))
 ([SlimeEngine's plan](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/PLAN.md)).
 
-### The first stage: the foundations and four programs
+### The stages to the 1.0
 
-**Goal.** uwui runs applications on the desktop, on Android phones and on the web as well as the
-frameworks that they leave, with looks as refined as current interfaces have, at the lowest draw
-of power.
+Decided on 2026-12-24 ([ADR-0354](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0354-uwuis-stages-to-its-1-0-each-ended-by-a-program-the-core-alone-frozen.md)). A stage ends when a program runs on it. Sizes
+are estimates in milestones, a program's own port apart; Stage 6d did 94 in 48 days, several sessions
+at once.
 
-- Writing an application more easily than with GPUI and gpui-kit, across the whole framework: an
-  application started in one call, its components drawn from their state, events handled by
-  closures on the elements, styles written in code beside the themes' files, layouts and Rust's
-  code reloaded at once, the state kept.
-- An application started in one call, `uwui::run`, which names its look, under an attribute that
-  writes each platform's entry, from the one crate that an application in the core's look names,
-  its *facade*; another look is a crate beside it; the engine and libraries of components name
-  the core. Each root given its target and its look,
-  replaced while it runs with its state kept; the application's themes, sheets and parts stacked
-  over it, a component's parts replaced whole; one macro, `files!`, for an application's files,
-  embedded in every build ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md)).
+| Stage | It ends when | Size |
+|---|---|---|
+| Before: the end of SlimeEngine's Stage 6d | uwui's code is here; the contract with Yuna is written; the owner's machine is calibrated | planned there, and 2 |
+| 1. Writing an application | the engine's editor runs whole on it | 16 |
+| Then: uwui hosted by Yuna | a real interface shows in Yuna | 3 |
+| 2. A game's interface | a HUD and a pause menu by gamepad alone, within their budgets; the owner judges the menu | 29 |
+| Then: two trials, thrown away | their reports | 4 |
+| 3. Slatty | it runs on uwui on Linux and Windows, at least as well as today | 12 |
+| 4. Pluto on the desktop, begun beside 3 | it holds no egui, at least as good as today | 10 |
+| 5. Pluto on Android phones | at least as good as its Kotlin application | 12 |
+| 6. Opium on the desktop, then the 1.0 | it runs on uwui, and no program asked a break of the core for four weeks | 8 |
+
+At each stage's end SlimeEngine moves its editor, its games and its examples to it. The three costliest
+things to change after the freeze come first: the element's contract, the boundary between the tree and
+the renderer, and styles.
+
+### Stage 1: writing an application
+
+**Goal.** A person or an agent writes an application, and a component of its own, more easily than with
+GPUI and gpui-kit, in Rust. Its milestones are cut on E1's figures, at SlimeEngine's M6d.10b.
+
+- The element's contract that E1 designs: a widget that a program writes can do all that uwui's own can;
+  uwui's 28 widgets moved onto it. An item's state follows its key; a change draws again only what it touches, the
+  display list kept across frames.
+- An application started in one call, `uwui::run`, under an attribute that writes each platform's entry,
+  from the one crate that an application names, its *facade*; the engine and libraries of components
+  name the core. Each root given its target and its look, replaced while it runs with its state kept;
+  the application's themes, sheets and parts stacked over it
+  ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md)).
 - State that changes the interface through signals, and the frame's values through live values,
   cells that any thread writes and an element reads as it is drawn
   ([ADR-0205](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0205-signals-change-uwuis-interface.md),
   chosen from [the four models measured](measurements.md#three-models-beside-the-control-on-m6d1bs-bench-2026-11-07)):
   a list fed by its changes by key, signals fed by a state outside uwui in batches, and a timer
-  at the granularity that it shows.
+  that wakes only when what it shows changes, once a second for seconds.
 - The interface's tasks on an executor of uwui's own, each owned by the scope that started it and
   cancelled with it, its timers on their root's clock, whose next deadline the host waits for and
   meets at a wake that runs tasks and draws nothing, a task woken outside a frame too, so that a
@@ -372,17 +388,18 @@ of power.
   [the rivals' reloads](measurements.md#the-rivals-reloads-2026-11-07)); a type's state through
   signals named by their authors, kept through `serde`
   ([ADR-0210](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0210-signals-named-for-a-reload.md),
-  [measured](measurements.md#signals-named-across-a-reload-2026-11-07)).
-- A library of components in layers: behaviour, state, focus and meaning in uwui's components,
-  the look in the themes' parts, written as data, reached through the facade; chosen from
-  the needs of the first stage's programs, tables among them; every component held to the same
-  bar. A theme holds values, rules and, for any component it chooses, its parts: states reach them
-  through rules, values that move as shares read when drawn, the application's content through
-  slots; a component without parts in its theme takes the core's; a test kit renders each theme's
-  components in each state, density and direction, and checks their contracts ([ADR-0222](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0222-what-a-theme-is.md)).
-  Rules typed for each of a component's parts, and the part of a style that a theme adds, read by
-  Glass or Material 3 Expressive and attached to the look of each root
-  ([ADR-0229](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0229-styles-typed-as-declarations.md)).
+  [measured](measurements.md#signals-named-across-a-reload-2026-11-07)). Measured here on Windows and
+  within the engine's own host too, where it was not tried.
+- A library of components in layers: behaviour, state, focus and meaning in uwui's components, the look
+  apart. A component is drawn by a tree of named parts, built in Rust, which a program or a game
+  replaces from its own crate; states reach the parts through rules, values that move as shares read
+  when drawn, content through slots
+  ([ADR-0222](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0222-what-a-theme-is.md), [ADR-0357](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0357-screens-written-in-rust-in-files-for-games-interfaces-from-uwuis-second-stage.md));
+  rules typed for each part
+  ([ADR-0229](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0229-styles-typed-as-declarations.md)). A test kit renders each component in
+  each state, density and direction, at 200 % text too.
+- One virtual list for every use: rows of any height, one axis or two, keyed, its selection a model that
+  reaches rows not built, its scroll anchored; grids and trees on it.
 - Styles written in code: an element's own style, typed, with its states, naming the themes'
   values by tokens; over the rules' bases, under their states and the user's size of text;
   density and contrast reaching them by the themes' names alone, a number written in code staying
@@ -409,18 +426,12 @@ of power.
   by their names, as contrast; a style's reload through `uwui dev` timed again, a token that it
   adds read at the next taking of the themes ([ADR-0238](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0238-tokens-typed-named-in-code-declared-by-each-crate.md)). A token and less motion read when a component, a knob or a meter, is drawn, with live values, a component their first reader, so that a change of theme or of the preferences draws again without running a view ([ADR-0242](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0242-the-canvas-moved-in-three-steps-tokens-read-when-drawn-later.md)). A theme's or a style sheet's file changed is sent by `uwui dev` over its one connection,
   which relays `dx`'s patches, after an interval of 50 ms and a few milliseconds of the program's ([ADR-0224](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0224-a-files-change-reaches-the-application-through-the-development-tool.md),
-  [measured](measurements.md#a-style-sheets-change-seen-2026-11-09)).
-- Layouts written as data in KDL 2.0: a screen's elements, their names, classes and literal texts,
-  the commands that a press runs and slots that code fills, no expression and no style; a named
-  element bound by the view's code through methods that a macro generates, the compiler checking
-  its names; a name keying its element, so that its state and its kept signals stay when an element
-  comes before it; a kind of component from another crate named by its prefix and registered by
-  that crate; a theme's parts written the same way, in a file of their own. A layout's change
-  sent by `uwui dev`, the view's function not run again
-  ([ADR-0225](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0225-layouts-written-in-kdl-reached-from-code-by-their-names.md),
-  [measured](measurements.md#a-layouts-change-seen-2026-11-09)). Every document of uwui in KDL,
-  layouts, a theme's parts, values and rules, shortcuts and docks' layouts, read by uwui's own
-  reader, which its Stage 6d builds: without recursion, its size, depth and count of items bounded,
+  [measured](measurements.md#a-style-sheets-change-seen-2026-11-09)). One macro, `files!`, names an
+  application's files and embeds them in every build
+  ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md)).
+- Values that move declared in style sheets, so that a transition is tuned without compiling.
+- Every document of uwui in KDL, a theme's values and rules, shortcuts, docks' layouts and games'
+  screens, read by uwui's own reader, which SlimeEngine's Stage 6d built: without recursion, its size, depth and count of items bounded,
   checked against KDL's official tests, its errors at their line and column; a theme's values in
   groups of their kinds; a table of shortcuts a node for each scope, `scope global { Primary+Z
   edit.undo }`, its chords naming `Primary`, Ctrl or ⌘ after the platform, a value, and shown as
@@ -429,76 +440,69 @@ of power.
   left as it is and a breaking one written under another name, its numbers read back to the same
   `f32`; the cooked form a document's text
   ([ADR-0241](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0241-every-document-of-uwui-in-kdl-read-by-its-own-reader.md)).
-  Built here: the reader fuzzed under guidance of coverage in CI; a document written back with
-  its order, formatting and comments kept, by edits at its spans; colours outside sRGB, as
-  functions; a token of text once something reads one.
-- The core's own look, light, dark and of high contrast, in three densities, and its variant
-  *Plain*, the core's parts in forced colours' roles, a designer's start; the system's preferences
-  followed, light or dark, contrast and forced colours, less motion and transparency, the size of
-  text and saving power, read by a crate of uwui's that the engine's platform layer calls too
-  ([ADR-0226](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0226-an-application-started-in-one-call-each-root-given-its-look.md));
-  the look a value whose sets, high contrast in light and in dark among them, the interface
-  chooses from the user's preferences, which gain light or dark, contrast, forced colours and less
-  transparency; under forced colours, the colours that code writes giving way by property, each
-  to the role that pairs with it, with an opt-out for content that the elements below inherit; the
-  couch density scaling the root, a theme giving its named values; the themes' test kit rendering
-  every look at 200 % text ([ADR-0237](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0237-the-users-text-size-and-less-motion-density-and-contrast-by-names.md));
-  the roles that Plain and forced colours add, `canvas`, `button_text`, `link_text` and a color of
-  selected text, beside the seven that the components' defaults read, and the defaults of the
-  layers that the core's look styles by class today, the tooltip, the palette, the notifications
-  and the colour picker, once written as parts
-  ([ADR-0230](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0230-the-cores-roles-and-each-kinds-defaults.md)); the official themes
-  Glass, Material 3 Expressive and Pro, each a crate of its own in this repository with its own
-  version, which the core never depends on ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
-- What differs between platforms and an application needs, in uwui: files and settings, the network,
-  long work ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
-- The platforms' behaviours, the same look everywhere: a scroll's physics, predictive back, a
-  selection's handles and the long press, haptics, the conventions of shortcuts; one model of
-  focus for the keyboard, accessibility and gamepads.
-- Fonts given as bytes and loaded when a text first needs them, with a fallback for each writing
-  system, for Android and the web; on the web, the dictionaries of words of the scripts written
-  without spaces loaded the same way, which the budget of the web's package then leaves out as it
-  leaves fonts out: 1.93 MB of the core's 2.35 MB compressed, the core 0.42 MB without them
-  ([measurements](measurements.md#the-package-for-the-web-measured-again-2026-11-11)).
-- Four bounded trials, thrown away, before the API is declared stable, each with its report:
-  Android, in a Kotlin activity, with a third milestone on the television box; the web, in a
-  canvas; right after the first material of glass, content from outside the tree, shared by Aerith
-  and Magnolia: a child process's surface on Linux with its input and focus, an HDR plane under an
-  SDR interface on KWin or Mutter, Media3 in a `SurfaceView` on the Pixel, Aerith's player screen
-  measured against mpv, Stremio, Jellyfin's desktop client and Kodi ([ADR-0236](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0236-one-trial-of-content-from-outside-for-aerith-and-magnolia.md)); then iOS, in two
-  milestones, through uwui's own UIKit host on a Mac with Apple's chips, bought before it starts:
-  the surface lost and made again, rotation, the system's keyboard with composition, iOS's
-  scrolling, suspend and resume, a first try of VoiceOver through `accesskit_ios`, and on paper how
-  uwui's focus maps onto tvOS's focus engine ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md), [ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- The colour model, before the API is declared stable: the interface blending in sRGB's encoding on
-  every target, floats included; 1.0 as SDR white, the display's headroom read live and applied
-  once at the end; an extensible colour description, on Wayland's model, on every surface, image
-  and plane; the output's description from the host where wgpu gives none; a window in floats only
-  while it shows content beyond SDR; the themes' colours and tagged images in wide gamuts; glass
-  over HDR content brought down to SDR white ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)).
-- The foundations of content from outside the tree: a transparent surface over a plane, layers of
-  the platform in the host's API, their colour descriptions ([ADR-0235](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0235-content-from-outside-the-tree.md)).
-- Images read from files and the network, decoded away from the interface's thread, in a cache
-  bounded by memory that frees the GPU's; cropped to cover, cross-faded, textures updated at each
-  frame.
-- Drawing: groups drawn apart into images of their own, kept while they do not change; what lies
-  behind an element blurred, bent, tinted and lit, for glass; transforms, several shadows,
-  gradients of several stops and radial ones, dithered; vector shapes that morph; a first material
-  of glass, and the fifth screen of reference. The canvas reads its items by their index, each
-  field when its kind needs it, from a storage buffer or, on WebGL2 and OpenGL ES, a texture,
-  through one shader, since SlimeEngine's M6d.4b2, which tests it on Mesa's OpenGL ES 3.0
-  ([ADR-0247](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0247-the-canvas-tested-on-opengl-es-through-uwui-renders-feature.md));
-  it is to draw groups, glass's blur and its copy to the window in passes, keep its items across
-  frames and write what changed. Its prototype's glass, four panels, kept 0.5 ms
-  at 3840 × 2160 on what it adds to the frame; its boundaries between passes alone pass the
-  handheld tier's 50 µs, judged once a boundary's cost on the Deck is known
-  ([ADR-0245](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0245-the-interfaces-gpu-budget-counts-what-it-adds-to-the-frame.md)): measured again here
-  ([ADR-0243](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0243-the-canvas-reads-its-items-by-index-from-a-buffer-or-a-texture.md),
+- The base look, light, dark and of high contrast, in three densities, compact, comfortable and couch; a
+  root may name none, and its components then draw only what its program gives them
+  ([ADR-0356](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0356-one-base-look-in-uwui-every-other-look-its-programs.md)). The system's preferences followed, light or dark, contrast and
+  forced colours, less motion and transparency, the size of text and saving power, read by a crate of
+  uwui's that the engine's platform layer calls too; the user's own choice over the system's. Under
+  forced colours, the colours that code writes give way by property, with an opt-out for content that
+  the elements below inherit; the roles that they add beside the seven that the components' defaults
+  read ([ADR-0230](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0230-the-cores-roles-and-each-kinds-defaults.md),
+  [ADR-0237](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0237-the-users-text-size-and-less-motion-density-and-contrast-by-names.md)).
+  How a game shows the focus its own way, the core's ring kept wherever nothing else does.
+- Each pointer named and followed, hover, press and capture kept for each; touch, gestures, inertia, the
+  long press; double clicks, the pointer's shapes, smooth and sideways scrolling
+  ([ADR-0285](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0285-every-pointer-named-in-the-hosts-events-the-tree-following-each-with-touch.md)).
+- Text as a message or a literal, a locale and a fake language of test
+  ([ADR-0284](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0284-uwuis-text-a-message-or-a-literal-from-its-authoring-api-fluent-later.md)).
+- The colour model's types alone, so that a wide display breaks no API later: a description on every
+  surface and image, one way to blend, in sRGB's encoding, on every target; the rest of it after the 1.0
+  ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)).
+- A kind registered by its name and an element reached by its own, for screens in files and for agents;
+  a surface that declares its actions; a short reference for the agents that write the ports.
+- Fuzzing under guidance of coverage in CI, of the reader of KDL first.
+- Paths, a mask and a blur timed on the high tier and on the Steam Deck: Stage 2's budgets are set from
+  these figures. The path of WebGL2 and OpenGL ES removed first.
+
+**Exit.** "Hello, World!" and Slatty's library, written on it, take no more lines nor concepts than with
+GPUI and gpui-kit, counted as [the ideal code](ideal-code/README.md) is; SlimeEngine's editor and dev overlay hold no panel on the old way; one value of the inspector
+changed draws one element again, the items sent to the GPU within the number that E1 writes; Stage 2's
+budgets are written.
+
+**Then, uwui hosted by Yuna:** drawn on the Vulkan device that Yuna lends, by the contract written
+before; Yuna owns the loop, the images, the clock and the focus, uwui never waits, says when it next
+wants a frame, and a fault of its own leaves Yuna running. uwui leaves a transparent area where
+Yuna shows a live window. Exit: the choice of what to share, Yuna's first interface, shown in Yuna on a
+list of windows made for the test.
+
+### Stage 2: a game's interface
+
+**Goal.** Menus and HUDs as strong as the four families of reference, at a cost that the game does not
+feel, by gamepad alone. On a scene that stands for the game's, in this repository, which lends its
+device and its pass, so that uwui waits for no game.
+
+**First half, drawing and motion:**
+
+- Drawing in the host's pass, at every frame; what lies behind read from the host's image.
+- Transforms, of a group as of one letter; masks of any shape, animated; paths, and vector shapes that
+  morph; blend modes; several shadows, gradients of several stops and radial ones, dithered; an outline
+  and a gradient on text.
+- Groups drawn apart into images of their own, kept while they do not change; what lies behind an
+  element blurred, bent, tinted and lit: glass, a material of uwui's. The canvas draws them in passes,
+  keeps its items across frames and writes what changed
+  ([ADR-0243](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0243-the-canvas-reads-its-items-by-index-from-a-buffer-or-a-texture.md)). Its
+  prototype's glass, four panels, kept 0.5 ms at 3840 × 2160 on what it adds to the frame; at 1280 ×
+  800, its passes' boundaries alone went past the share of the RX 6900 XT that stands for the Steam
+  Deck, 50 µs, so that it is timed on the Deck itself
+  ([ADR-0245](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0245-the-interfaces-gpu-budget-counts-what-it-adds-to-the-frame.md),
   [measured](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/measurements.md#m6d4a-the-canvass-prototype)).
+- The fifth screen of reference.
 - Motion: transforms animated, curves and springs, delays in cascade, animations driven by
   scrolling and by gestures, interrupted without a jump, an element that becomes another, variable
   fonts whose axes move; a rate capped for each animation, effects stopped while the window has
   lost the focus, nothing drawn at rest.
+- A motion's target named for good, and its time set from outside: SlimeEngine's timeline without code
+  comes on it, at its Stage 9b.
 - The time that motion reads ([ADR-0227](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0227-the-time-that-motion-reads.md)): each window's frame read at when it shows, given,
   predicted, asked, ready under a variable refresh, on the display's grid or simulated, never back; motion placed by its formula,
   no cap after a late frame; one clock of the host's that counts a suspend, and two types,
@@ -508,68 +512,141 @@ of power.
   a frame when its drawing changes visibly, under a cap of one frame in n refreshes, halved for
   lasting motion while saving power; `now`, `shown_at` and `next_frame` in place of a signal of the
   frame's time; the civil time, its zone and offset, through the timer at a granularity.
-- Text styled by ranges, masked fields, double clicks, the pointer's shapes, smooth and sideways
-  scrolling, virtual lists that scroll sideways, a table's header that stays; gamepads.
-- Four programs, outside this repository, before the API is declared stable, each with a
-  checkpoint where the owner uses it: three ported, their figures with their present frameworks
-  measured first, the music player on the desktop and its Android prototype, measured against
-  Jetpack Compose, and the launcher Slatty; and the native client of Pluto, the owner's harness of
-  agents, today on egui, its bar taken from its interview and the market when it is designed. The
-  DAW, Magnolia, and the media client, Aerith, come later, clients of uwui after this stage, their
-  needs checked by the choices meanwhile and by the trial of content from outside
-  ([ADR-0198](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0198-screens-of-reference-and-the-rivals-measured.md),
-  [ADR-0206](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0206-slatty-ported-again-the-daw-later.md)).
+- Text styled by ranges, revealed letter by letter after it is shaped, measured whole before.
+- Images read from files, decoded away from the interface's thread, in a cache bounded by memory that
+  frees the GPU's; cropped to cover, cross-faded, textures updated at each frame; an element that shows
+  a 3D image of the game's.
+- A switch for each effect, by tier and by the player, from the start.
 
-**Exit.** The three programs ported run on uwui at least as well as on their present frameworks,
-on each of the figures measured first; Pluto's client runs at the bar set when it was designed; uwui's API is declared stable,
-after the trials' reports; writing an application beats GPUI with gpui-kit across the whole
-framework, every component and every program ported; every need that the music player marks as
-indispensable exists, shown by an example and its tests; nothing is drawn at rest, under Wayland,
-under Xwayland, on Android and on the web; the power that the GPU and the CPU draw is measured for
-each effect, at rest and in motion.
+**Second half, in the hands:**
 
-### Then, to its 1.0
+- Gamepads, an input of the core as the keyboard is: plugged and unplugged, several at once, their dead
+  zones and their repeat.
+- Focus by direction: groups that let it leave, loop it or stop it, a neighbour named where geometry is
+  wrong, the last child remembered, a list or a slider entered and left, where it goes when its element
+  does. One focus for each player, each with their gamepad.
+- Layers that say what they consumed, so that a click on a menu never fires; Back closes one.
+- Hints that follow the device in use, without flicker; the game draws its buttons' images.
+- Several roots in one frame, each with its clock, its scale and its safe area, for a shared screen; a
+  smallest size of text for each form of screen, 9 px at 1280 × 800 on the Steam Deck, 12 advised.
+- A press held to confirm; events for the game's sounds and vibrations: the focus moved, an action
+  taken or refused.
+- A root's tree of meaning read without a window, for menus spoken aloud.
+- Games' screens in files, reloaded as they are saved ([ADR-0357](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0357-screens-written-in-rust-in-files-for-games-interfaces-from-uwuis-second-stage.md)), in KDL 2.0:
+  a screen's elements, their names, classes and literal texts,
+  the commands that a press runs and slots that code fills, no expression and no style; a named
+  element bound by the view's code through methods that a macro generates, the compiler checking
+  its names; a name keying its element, so that its state and its kept signals stay when an element
+  comes before it; a kind of component from another crate named by its prefix and registered by
+  that crate. A layout's change
+  sent by `uwui dev`, the view's function not run again
+  ([ADR-0225](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0225-layouts-written-in-kdl-reached-from-code-by-their-names.md),
+  [measured](measurements.md#a-layouts-change-seen-2026-11-09)).
 
-- What the four programs did not need: the rest of the library of components, the editor of code,
-  rich text, Markdown, the terminal, PDF, the map, the web view, charts and conversations with AIs,
-  each a crate of its own.
-- The system's integrations in a crate of their own; whole Android applications without Kotlin;
-  web applications installed and offline, and uwui embedded in a page.
+Subtitles, buttons' images, names over characters and interfaces within the world stay the engine's
+layer.
+
+**Exit.** By gamepad alone, on the high tier at 3840 × 2160 and 240 Hz and on the Steam Deck: a HUD
+within 0.5 ms of GPU, a pause menu written in files within its own budget, two players each with their
+menu; the interface's share of the main thread that Stage 1's end set; no allocation at a frame once
+steady; the power of each effect measured, at rest and in motion; the owner judges the menu beside the references. Games'
+interfaces on uwui's core are then confirmed, or not; an inventory and a dialogue come later, held to the
+same criteria.
+
+**Then, two trials thrown away,** each with its report: a plane of video under glass, on Linux
+([ADR-0236](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0236-one-trial-of-content-from-outside-for-aerith-and-magnolia.md)); uwui on the
+owner's Pixel, in an Android view that a Kotlin activity holds.
+
+### Stage 3: Slatty
+
+**Goal.** The owner's launcher, by mouse and from a couch.
+
+- Shelves that scroll sideways, drawers, the dialogs that are missing; an inventory of 500 items by
+  gamepad, on the same grid as its covers.
+- A keyboard on screen driven by a gamepad; a radial menu.
+- Translation through Fluent; every writing system, layouts mirrored for right-to-left.
+- The system: notifications with an image, the tray, choosing files, one instance, a window blurred over
+  the desktop, an adapter for tokio; each a crate apart from the core.
+- A secret's memory cleared after use and kept out of dumps, before the freeze.
+
+**Exit.** Slatty on uwui in place of today's, on Linux and Windows, at least as good on each figure of its
+screen of reference.
+
+### Stage 4: Pluto on the desktop
+
+**Goal.** The owner's daily tool. Begun beside Stage 3; the heavy components are Pluto's own
+([ADR-0355](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0355-a-heavy-component-built-by-the-program-that-asks-it-on-uwuis-public-contract.md)).
+
+- Text selected and found across a long list's rows, built or not; text with elements within its lines,
+  a dialogue of a game's among its uses; a grid of glyphs drawn fast; popups anchored to a range of
+  text; the same view shown twice.
+- An image from outside that takes the pointer, the keyboard and an input method, and gives its own
+  tree of meaning.
+- A sidebar, tabs, stacked screens; forms; settings, and a window's state kept; dragging between
+  programs, links, a start with the session.
+- A view that pans and zooms, for graphs and trees of skills; one simple chart.
+
+**Exit.** Pluto's native client holds no egui, and is at least as good as today on each figure measured
+before its port; a conversation of 5,000 messages scrolls within the
+display's rate at the 99th percentile.
+
+### Stage 5: Pluto on Android phones
+
+**Goal.** One interface's code for the desktop and the phone, a phone's screens apart.
+
+- The host, an Android view, which Opium's Kotlin application can hold too; the surface lost and made
+  again; the system's keyboard; Back, predicted; TalkBack; one pane or two; notifications.
+- Fonts given as bytes and loaded when a text first needs them, with a fallback for each writing system.
+- The physics of scrolling, the handles of a selection and the vibrations that Android's users expect.
+
+**Exit.** Pluto's Android application on uwui, on the Pixel, at least as good as its Kotlin one on its
+start, its frames, its memory and its power.
+
+### Stage 6: Opium, then the 1.0
+
+**Goal.** The music player on the desktop, its own Material 3 Expressive look built in Opium; then the
+core frozen.
+
+- Tables of 100,000 rows, a header that stays, columns moved and sorted; shapes that morph; the user's
+  own agents, through the actions that a finished program declares.
+- SlimeEngine's first game HUD, on the engine's layer; Stage 2's scene stands for it if no game has one
+  yet.
+- The API read against five programs, and against what Magnolia and Aerith will ask; WCAG 2.2 at level AA
+  checked; the audit.
+
+**Exit.** Opium's desktop runs on uwui at least as well as today; no program asked a break of the core for
+four weeks after that; the core, the crate `uwui`, then keeps semantic versioning: elements and their contract,
+state, tasks, text, styles, focus and input, motion, roots and clocks, meaning. The renderer, the hosts
+and the components keep versions of their own.
+
+### After the 1.0
+
+- **The public launch:** publication on crates.io, a site, a book, small finished applications; `uwui
+  new`, `run`, `bundle` and `doctor`, `bundle` delegating to the tools that make each package, which each
+  program makes itself until then; the gallery, the
+  same application written with each rival, the agent bench; outside contributions and patronage opened.
+- **Hollow:** surfaces of the layer shell and of the session's lock, their popups, an input method's
+  client, a calendar, suggestions
+  ([ADR-0266](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0266-uwui-targets-the-owners-shell-its-lock-and-login-screens-and-what-yuna-draws.md)).
+- **macOS's rest:** the keyboard, a window's life, the bar, the clipboard, input methods and VoiceOver,
+  the menu bar, packages signed.
+- **The web:** its trial, then its host, through WebGPU alone; dictionaries of words loaded apart, which
+  take 1.93 MB of the core's 2.35 MB compressed
+  ([measured](measurements.md#the-package-for-the-web-measured-again-2026-11-11)); a budget of 1 MB,
+  provisional.
+- **With Aerith:** Android TV, iOS, tvOS, each with its trial; media keys and the system's player.
 - The element for content from outside the tree: a plane by default, composed by uwui while an
   effect needs its frames, in step with the interface where the platform allows it, input, focus
   and accessibility forwarded, a budget of live planes, its API experimental until Aerith or
   Magnolia ships on it; frames decoded by the GPU shown without a copy, the player staying the
-  application's ([ADR-0235](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0235-content-from-outside-the-tree.md)). HDR images, gain maps applied at the live headroom ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)); AVIF, JPEG
-  XL, HEIC and Lottie; the renderer on the CPU, measured on the lowest machines.
-- The tvOS trial, two milestones on the owner's Apple TV, if Aerith passes Apple's review for tvOS
-  ([ADR-0233](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0233-uwuis-platforms-apples-chips-ios-and-the-tvs.md)).
-- Extensions in WebAssembly; settings and the window's state for applications; translation through
-  Fluent. Undo stays the program's: uwui asks it through the interface of undo that the program
-  fills, built by SlimeEngine's M6d.9b, and keeps no history of its own
-  ([ADR-0293](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0293-actions-declared-once-in-uwuis-core-undo-and-the-journal-the-programs.md)).
-- `uwui new`, `run`, `dev`, `bundle` and `doctor`, `bundle` delegating to the tools that make
-  each package; packages for Linux, Windows, Android and the web; updates installed by an
-  application evaluated, at most an optional crate for Windows and macOS ([ADR-0199](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0199-uwuis-targets-tools-and-references-narrowed.md)); a book, a site whose demonstrations run in the browser, and small
-  applications finished.
-- macOS's host and integrations, the menu bar, ⌘ as the primary modifier checked on a Mac, a
-  text field's keys of Control as macOS gives them, notifications, Now
-  Playing and the Dock; `uwui bundle` makes an application bundle and a disk image, signed and
-  notarized, under an Apple developer account ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
-- WCAG 2.2 at level AA, checked; the same small application, whole, written with each rival and
-  with uwui, measured on the owner's machines, built and run on Linux, Windows, macOS, the web,
-  Android and iOS's simulator; CI building uwui's examples for every target at each push, Apple's
-  each night
-  ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
-- The gallery of the market's mock-ups.
-- The agent bench at each release; documentation written for agents, a compact reference and a
-  skill, and an `AGENTS.md` written by `uwui new`.
-- A local MCP server through which the user's assistant calls an application's actions on the
-  desktop; each system's adapter when a pilot needs it and the system offers it ([ADR-0213](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0213-uwuis-reach-its-lead-its-themes-and-agents.md)).
+  application's ([ADR-0235](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0235-content-from-outside-the-tree.md)). HDR images, gain maps applied at the live headroom, and the rest of the colour model: floats only while
+  content asks, wide gamuts in themes and images ([ADR-0234](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0234-uwuis-colour-model-before-its-api-is-stable.md)).
+- **For the engine:** a component's parts in files before its Stage 8; a file written back by a tool,
+  its order and comments kept, before its Stage 11; a timeline without code, with its Stage 9b.
+- Opium on the phone, whose prototype waits for its desktop; whole Android applications without Kotlin.
+- The renderer on the CPU; extensions in WebAssembly; the live inspector; updates of an application, at
+  most an optional crate.
 
-**Exit.** uwui 1.0, announced and published on crates.io with a site, outside contributions
-opened: every requirement of ADR-0190 met or recorded as debt; the application measured against
-the rivals better than each as a whole, on lines, start, memory, frames and power; semantic
-versioning kept from then on; patronage opened.
-
-The cut and the order of these stages are designed here at SlimeEngine's M6d.10b, after the move, with the
-owner ([ADR-0300](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0300-m6d10-cut-in-two-what-the-move-needs-before-it-uwuis-first-stage-planned-after.md)).
+Withdrawn, back if a project of the owner's asks: AVIF, JPEG XL, HEIC, Lottie, spelling, a stylus's
+pressure, the map, global shortcuts, one service of files and the network for every platform
+([ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)).
