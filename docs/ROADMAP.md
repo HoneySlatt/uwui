@@ -230,7 +230,6 @@ until its milestone M6d.10a decides their home.
 | Topic | Candidates | Decided at |
 |---|---|---|
 | Games' interfaces on uwui's core with a layer of the engine's, or a framework of their own | the core, the direction that [SlimeEngine's ADR-0209](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0209-platforms-the-editor-and-agents.md) takes, confirmed by [the engine's measure](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/uwui-needs.md#the-measure-of-games-interfaces) | Stage 2's end |
-| What uwui and Yuna give each other | Yuna's Vulkan device, one queue shared under its lock, its images and its clock; [uwui#3](https://github.com/HoneySlatt/uwui/issues/3) | now, on paper |
 | How vector shapes are drawn | by measurement: tessellated on the CPU, distance fields, or stencil then cover | Stage 1's end, timed on the Steam Deck |
 | The fifth screen of reference | Stage 2's pause menu, or Opium's song playing | Stage 2's start |
 | What the pause menu may cost | a budget apart from the HUD's: the game behind it is still | Stage 1's end |
@@ -337,7 +336,7 @@ at once.
 
 | Stage | It ends when | Size |
 |---|---|---|
-| Before: the end of SlimeEngine's Stage 6d | uwui's code is here; the contract with Yuna is written; the owner's machine is calibrated | planned there, and 2 |
+| Before: the end of SlimeEngine's Stage 6d | uwui's code is here; the contract with Yuna is written, [ADR-0359](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0359-the-contract-between-uwui-and-yuna-the-gpu-lent-the-images-and-the-failures.md); the owner's machine is calibrated | planned there, and 2 |
 | 1. Writing an application | the engine's editor runs whole on it | 16 |
 | Then: uwui hosted by Yuna | a real interface shows in Yuna | 3 |
 | 2. A game's interface | a HUD and a pause menu by gamepad alone, within their budgets; the owner judges the menu | 29 |
@@ -469,10 +468,11 @@ GPUI and gpui-kit, counted as [the ideal code](ideal-code/README.md) is; SlimeEn
 changed draws one element again, the items sent to the GPU within the number that E1 writes; Stage 2's
 budgets are written.
 
-**Then, uwui hosted by Yuna:** drawn on the Vulkan device that Yuna lends, by the contract written
-before; Yuna owns the loop, the images, the clock and the focus, uwui never waits, says when it next
-wants a frame, and a fault of its own leaves Yuna running. uwui leaves a transparent area where
-Yuna shows a live window. Exit: the choice of what to share, Yuna's first interface, shown in Yuna on a
+**Then, uwui hosted by Yuna:** drawn on the Vulkan device that Yuna lends, by the contract of
+[ADR-0359](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0359-the-contract-between-uwui-and-yuna-the-gpu-lent-the-images-and-the-failures.md);
+Yuna owns the loop, the images, the clock and the focus, uwui never waits, says when it next wants a
+frame, draws with fewer effects when asked, and a fault of its own leaves Yuna running. Live windows
+inside an interface come later, with Yuna's overview. Exit: the choice of what to share, Yuna's first interface, shown in Yuna on a
 list of windows made for the test.
 
 ### Stage 2: a game's interface

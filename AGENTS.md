@@ -12,7 +12,8 @@ AI agents do most of the work. The owner decides direction and architecture.
 - This repository holds no code of uwui's yet: only the tools that measure applications, in
   `scripts/`, and the rivals' programs of reference, in `references/`. uwui's code lives in
   [SlimeEngine](https://github.com/HoneySlatt/SlimeEngine), in `crates/uwui` and
-  `crates/uwui-render`, until SlimeEngine's milestone M6d.11 moves it here.
+  `crates/uwui-render`, until SlimeEngine's milestone M6d.11 moves it here. One exception: the crate
+  of the contract with Yuna, `docs/PLAN.md`'s Y1.
 - Work on uwui's code happens there, under SlimeEngine's `AGENTS.md` and its `docs/PLAN.md`.
 - Here: uwui's direction, its quality bar, its open decisions and its stages.
 
