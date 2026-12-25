@@ -34,7 +34,7 @@ Each in a session of its own.
 
 | What | Done when | Waits for |
 |---|---|---|
-| **Y0. The contract with Yuna, on paper.** Who gives the Vulkan device, its one queue and its lock, the images, their format and their semaphore, the clock, the input, the focus and the tree of meaning; what each does when the other fails ([uwui#3](https://github.com/HoneySlatt/uwui/issues/3)). The cases of one test of conformance that both repositories will run. Its code comes after Stage 1 | the owner has validated the ADR, which lists the test's cases | nothing; before Yuna's M2.11 |
+| **Y1. The contract's crate.** Y0 is done: the owner validated [ADR-0359](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0359-the-contract-between-uwui-and-yuna-the-gpu-lent-the-images-and-the-failures.md) on 2026-12-25. Here, before the move: its types, a stand-in for each side and its cases, on neither uwui, wgpu nor `ash`. It is the first half of Yuna's M2.11, whose second half is Yuna's side, in its repository | the cases that need no real side pass between the two stand-ins, in CI | Yuna's M2.11 |
 | **N1. The new machine calibrated,** then Slatty, "Hello, World!" and their rivals measured again on it, their sections added to [`measurements.md`](measurements.md) ([ADR-0335](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0335-budgets-kept-on-the-rx-6900-xt-checked-on-the-measuring-machine-through-ratios-measured-on-the-engines-own-benchmarks.md)) | each budget has its ratio, each bar its new line | the owner, who gave the go and says when the machine is at rest |
 
 ## Written down for later
