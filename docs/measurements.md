@@ -2645,8 +2645,8 @@ milliseconds:
 | One label changed alone | 8.78, 8.41 | 1.96, 2.09 |
 
 The same build with the trial turned off gave 9.50 ms for the second row. The picture is the same to the
-byte, compared after a frame of each. The trial is not in uwui:
-[SlimeEngine's debt](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/debt.md) holds it.
+byte, compared after a frame of each. uwui does it since
+[the next section](#what-a-clip-hides-left-out-of-the-display-list-2026-12-26).
 
 ### What they say
 
@@ -2662,3 +2662,78 @@ byte, compared after a frame of each. The trial is not in uwui:
 
 Not measured: a modest laptop, where the same work takes several times longer; the GPU's time and
 power for a window drawn whole at each frame.
+
+## What a clip hides, left out of the display list (2026-12-26)
+
+SlimeEngine's milestone U1 left out of uwui's display list what a clip hides whole, which
+[the section above](#the-texts-that-a-clip-hides) found to cost most of a large tree's frame. What
+draws past its box is judged by where it draws: a shadow with its offset, its spread and its blur, a
+text by how far its fonts' glyphs may reach.
+
+**What was measured.** SlimeEngine at
+[`84b118bf`](https://github.com/Slime-Corp/SlimeEngine/commit/84b118bf), a release build. *Before* is the
+same commit with the test of what is hidden turned off. The benchmark is new, `ui.draw.editor`: the
+synthetic tree above, 12,487 elements at 1920 × 1080, its frame timed whole, from the builders to the
+commands handed to the GPU, which each frame then waits for.
+
+```sh
+cargo run --release -p slime-benches -- ui.draw.editor ui.tree.editor
+```
+
+**The machine.** The one above: Ryzen 7 7800X3D, governor `powersave`, Radeon RX 9070 XT on RADV
+(Mesa 26.3.2), Linux 7.3.9. Each run waited until the processor had been under 25 % for five seconds.
+Other programs used 1 to 23 % of it, and at most 6 % of the GPU, just before a run. Before and after ran
+in turn, twice each, *A* and *B*.
+
+### What the renderer is given
+
+The same at each run and on each machine, so that SlimeEngine's CI checks the second column:
+
+| Of a frame | Before | After |
+|---|---|---|
+| Items of the display list | 10,719 | 412 |
+| Glyphs looked up in the atlas | 116,297 | 3,901 |
+| Items that the canvas draws | 3,235 | 3,235 |
+
+### The frame
+
+Medians of 30 frames, A and B, with the 90th percentile in brackets, in milliseconds:
+
+| Frame of the synthetic tree | Before | After |
+|---|---|---|
+| Nothing changed | 7.21 (7.40), 7.38 (7.44) | 1.25 (1.28), 1.28 (1.30) |
+| The renderer's part of it | 6.72 (6.91), 6.89 (6.92) | 0.80 (0.81), 0.81 (0.83) |
+| One value changed, its panel built again | 10.90 (12.77), 9.94 (10.41) | 3.83 (3.88), 3.42 (3.59) |
+| The renderer's part of it | 7.63 (8.56), 6.93 (7.03) | 1.04 (1.10), 0.53 (0.82) |
+
+The tree's part, which now asks of each primitive whether it is hidden, costs the same (`ui.tree.editor`,
+15 frames): 0.41 and 0.43 ms before, 0.46 and 0.43 after with nothing changed; 2.67 and 2.84 ms before,
+2.74 and 2.66 after once one value changed.
+
+The renderer's part after moves between two values, about 0.5 and 1.0 ms, from one run to another. The
+trial above gave the lower. Why was not looked for.
+
+### The editor's window
+
+SlimeEngine's `editor.window.entities`, 15 frames, other programs using 23 to 28 % of the processor just
+before: **these runs were disturbed**. Its lists build only the rows that show, so little was hidden: 194
+items before, 193 after.
+
+| A frame after a step, median, A and B | Before | After |
+|---|---|---|
+| 10,000 entities added | 0.419, 0.516 ms | 0.419, 0.421 ms |
+| 100,000 | 0.421, 0.515 ms | 0.414, 0.415 ms |
+
+### The picture
+
+The same to the byte, before and after:
+
+- the 165 images that the tests of SlimeEngine's editor, examples, interface and of uwui's renderer read
+  back, on llvmpipe;
+- the examples `widgets`, from left to right and from right to left, `interface` and `editor`, at scales
+  1, 1.5 and 2, on llvmpipe and on the Radeon;
+- `uwui-desktop`'s examples `application`, its list scrolled to five places, and `blank`, in a headless
+  Yuna, on llvmpipe and with its GPU.
+
+Not measured: a modest laptop; the GPU's time, which draws the same items; memory. A glyph that shows
+only once scrolled to is now rasterized then, not at the first frame: that cost was not timed.
