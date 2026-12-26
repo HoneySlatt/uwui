@@ -2554,3 +2554,93 @@ The example is small, not yet a typical application: these figures are the floor
 programs of the first stage build on. The compositor and the display after the image shown are not
 measured. The figures and their method are in
 [SlimeEngine's measurements](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/measurements.md#m6d7a2c2-frames-drawn-just-in-time).
+
+## One value of the inspector changed (2026-12-26)
+
+Where the time of a frame goes after one value changed, on the processor. SlimeEngine's milestone E1a
+measured it before it designs what an element of uwui is
+([ADR-0294](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/adr/0294-the-elements-contract-designed-by-e1-before-m6d10-on-a-prototype-thrown-away.md)).
+
+**What was measured.** SlimeEngine at
+[`4df8bac8`](https://github.com/Slime-Corp/SlimeEngine/commit/4df8bac8723991709494962424bca11e283071ca), a
+release build, with marks of time added between the parts of a frame; the marks were thrown away.
+Two interfaces:
+
+- *The synthetic tree*, that of SlimeEngine's benchmark `ui.tree.editor`: 12,487 elements at
+  1920 × 1080, a toolbar and three panels that scroll, each of 1,500 rows, all built whether they
+  show or not.
+- *The editor's window*, on a level of 10,000 and of 100,000 entities added to the example's, at
+  3840 × 2160 and a scale of 2, drawn to an image: 249 elements, since its lists build only the rows
+  that show.
+
+A frame is timed from its first call to the commands handed to the GPU: the builders, `Ui::frame`,
+then uwui's renderer. `ui.tree.editor` leaves the renderer out. The GPU's own time, the game's world
+and a screen reader's reading are not in it.
+
+**The machine.** Ryzen 7 7800X3D, Radeon RX 9070 XT on RADV (Mesa 26.3.2), Linux 7.3.9, processor's
+governor `powersave`, GPU left to its own clocks. It was **not quiet**: other sessions used 0 to
+22 % of the processor and at most 9 % of the GPU just before the runs. Each figure is the median of
+300 frames of the tree, 200 of the window, and each was run twice, both given. They agree within
+9 %; read them for their proportions.
+
+### The frame
+
+| Frame | Synthetic tree | Editor's window, 10,000 entities | 100,000 entities |
+|---|---|---|---|
+| Nothing changed | 7.22, 7.18 ms | 0.136, 0.142 ms | 0.145, 0.138 ms |
+| One value changed, its panel built again, as today | 10.01, 10.04 ms | 0.288, 0.296 ms | 0.315, 0.289 ms |
+| One label changed alone, as signals would | 8.78, 8.41 ms | not measured | not measured |
+
+The editor's budget is 1.5 ms of the processor a frame, on the high tier
+([SlimeEngine's quality bar](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/ROADMAP.md#quality-bar)).
+
+### Its parts
+
+The frame after one value changed, the first of the two runs. *Hidden texts left out* is
+the next section's trial.
+
+| Part | Synthetic tree | The same, hidden texts left out | Editor's window, 10,000 entities |
+|---|---|---|---|
+| Build the panels | 1.26 ms | 1.13 ms | 46 µs |
+| Lay out: styles converted, flexbox, rounding, lists | 0.88 ms | 0.81 ms | 86 µs |
+| Place each element, its clip | 0.35 ms | 0.29 ms | 6 µs |
+| Draw what changed, input's rows and guards | 0.15 ms | 0.14 ms | 8 µs |
+| Gather the display list | 0.52 ms | 0.28 ms | 7 µs |
+| Look up the glyphs in their atlas | 4.51 ms | 0.17 ms | 29 µs |
+| Make the canvas's items | 1.93 ms | 0.08 ms | 17 µs |
+| Write to the GPU, record and submit the pass | 0.40 ms | 0.13 ms | 80 µs |
+
+The parts left out, all under 30 µs, and the median of each part taken alone, make the columns
+differ a little from the whole.
+
+### The texts that a clip hides
+
+In the synthetic tree, 10,719 primitives are gathered; a panel's clip hides all but 416 whole. The
+renderer still looks up each of their glyphs, then the canvas drops them: `perf` finds 23 % of the
+processor's time in hashing the glyphs' keys alone.
+
+As a trial, `gather` left out each primitive that its clip hides whole:
+
+| Frame | As today | Hidden texts left out |
+|---|---|---|
+| Nothing changed | 7.22, 7.18 ms | 0.67, 0.68 ms |
+| One value changed, its panel built again | 10.01, 10.04 ms | 3.32, 3.39 ms |
+| One label changed alone | 8.78, 8.41 ms | 1.96, 2.09 ms |
+
+The picture is the same to the byte, compared after a frame of each. The trial is not in uwui:
+SlimeEngine's `docs/debt.md` holds it.
+
+### What they say
+
+- **The editor's window holds its budget five times over without signals.** Its lists that build
+  only the rows that show do that. Speed on this machine is no reason for a new contract.
+- **Signals alone save little on the large tree,** the 1.2 ms of the panel built again: the rest does
+  not depend on how a change is told.
+- **The hidden texts come first**, two thirds of the frame, and are the cheapest to settle.
+- **The walks come next.** Once hidden texts are left out, a frame where one label changed still
+  spends about 1.5 ms in going over every element: styles converted, rounding, places, gathering.
+- **What the GPU is sent costs little here**: 114 kB for 3,178 items in 0.03 to 0.3 ms. Sending only
+  what changed is to be judged on the GPU's time and power, not measured here.
+
+Not measured: a modest laptop, where the same work takes several times longer; the GPU's time and
+power for a window drawn whole at each frame. SlimeEngine's E1b measures the second.
