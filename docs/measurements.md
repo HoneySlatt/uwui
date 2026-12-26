@@ -2554,3 +2554,111 @@ The example is small, not yet a typical application: these figures are the floor
 programs of the first stage build on. The compositor and the display after the image shown are not
 measured. The figures and their method are in
 [SlimeEngine's measurements](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/measurements.md#m6d7a2c2-frames-drawn-just-in-time).
+
+## One value of the inspector changed (2026-12-26)
+
+Where the time of a frame goes after one value changed, on the processor. SlimeEngine's milestone E1a
+measured it before it designs what an element of uwui is
+([ADR-0388](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/adr/0388-e1-cut-in-three-centred-on-what-is-wrong-today-speed-measured-only.md)).
+
+**What was measured.** SlimeEngine at
+[`4df8bac8`](https://github.com/Slime-Corp/SlimeEngine/commit/4df8bac8723991709494962424bca11e283071ca), a
+release build, with marks of time added between the parts of a frame; the marks were thrown away.
+Two interfaces:
+
+- *The synthetic tree*, that of SlimeEngine's benchmark `ui.tree.editor`: 12,487 elements at
+  1920 × 1080, a toolbar and three panels that scroll, each of 1,500 rows, all built whether they
+  show or not.
+- *The editor's window*, on a level of 10,000 and of 100,000 entities added to the example's, at
+  3840 × 2160 and a scale of 2, drawn to an image: 249 elements, since its lists build only the rows
+  that show.
+
+A frame is timed from its first call to the commands handed to the GPU: the builders, `Ui::frame`,
+then uwui's renderer. `ui.tree.editor` leaves the renderer out. The GPU's own time, the game's world
+and a screen reader's reading are not in it.
+
+**The machine.** Ryzen 7 7800X3D, Radeon RX 9070 XT on RADV (Mesa 26.3.2), Linux 7.3.9, processor's
+governor `powersave`, GPU left to its own clocks. It was **not quiet**: other sessions used 0 to
+23 % of the processor and at most 9 % of the GPU just before the runs. Each figure is the median of
+300 frames of the tree, 200 of the window; each was run twice, both given, *A* and *B*. Read them for
+their proportions. A budget is checked on this machine once a time is multiplied by its ratio to the
+machine of reference, 1.15 for this frame
+([SlimeEngine's measurements](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/measurements.md)).
+
+### The editor's budget
+
+SlimeEngine's benchmark of the same window, `cargo run --release -p slime-benches --
+editor.window.entities`, run twice at the same commit, 15 frames each. The budget is 1.5 ms of the
+processor a frame, on the high tier
+([SlimeEngine's quality bar](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/ROADMAP.md#4-quality-bar)):
+
+| A frame after a step | Median, A and B | 90th percentile, A and B | Times its ratio |
+|---|---|---|---|
+| 10,000 entities added | 0.424, 0.401 ms | 0.622, 0.596 ms | 0.49, 0.46 ms |
+| 100,000 | 0.424, 0.400 ms | 0.686, 0.472 ms | 0.49, 0.46 ms |
+
+The profile below gives 0.29 ms for the same frame. The benchmark moves the selection between its
+steps, and draws two windows in turn; the profile nudges the same entity again and again in one window,
+then undoes it, which costs as much. Why this makes the difference was not looked for: the
+benchmark's figure is the one to hold against the budget, the profile's says where the time goes.
+
+### The frame
+
+Medians, with the 90th percentile in brackets, in milliseconds:
+
+| Frame | Synthetic tree, A | B | Window, 10,000 entities, A | B | 100,000, A | B |
+|---|---|---|---|---|---|---|
+| Nothing changed | 7.22 (7.72) | 7.18 (7.33) | 0.136 (0.173) | 0.142 (0.183) | 0.145 (0.172) | 0.138 (0.151) |
+| One value changed, its panel built again, as today | 10.01 (11.15) | 10.04 (11.89) | 0.288 (0.377) | 0.296 (0.385) | 0.315 (0.372) | 0.289 (0.300) |
+| One label changed alone, as signals would | 8.78 (9.74) | 8.41 (8.54) | — | — | — | — |
+
+### Its parts
+
+The frame after one value changed, run A. *Hidden texts left out* is the next section's trial.
+
+| Part | Synthetic tree | The same, hidden texts left out | Window, 10,000 entities |
+|---|---|---|---|
+| Build the panels | 1.26 ms | 1.13 ms | 46 µs |
+| Lay out: styles converted, flexbox, rounding, lists | 0.88 ms | 0.81 ms | 86 µs |
+| Place each element, its clip | 0.35 ms | 0.29 ms | 6 µs |
+| Draw what changed, input's rows and guards | 0.15 ms | 0.14 ms | 8 µs |
+| Gather the display list | 0.52 ms | 0.28 ms | 7 µs |
+| Look up the glyphs in their atlas | 4.51 ms | 0.17 ms | 29 µs |
+| Make the canvas's items | 1.93 ms | 0.08 ms | 17 µs |
+| Write to the GPU, record and submit the pass | 0.40 ms | 0.13 ms | 80 µs |
+
+Each part is a median taken alone, so a column does not add up to its frame. The last row is no gain
+of the trial: the bytes are the same, and the write alone takes 0.03 or 0.3 ms from one run to another.
+
+### The texts that a clip hides
+
+In the synthetic tree, 10,719 primitives are gathered; a panel's clip hides all but 416 whole. The
+renderer still looks up each of their glyphs, then the canvas drops them.
+
+As a trial, `gather` left out each primitive that its clip hides whole. Medians, A and B, in
+milliseconds:
+
+| Frame | As today | Hidden texts left out |
+|---|---|---|
+| Nothing changed | 7.22, 7.18 | 0.67, 0.68 |
+| One value changed, its panel built again | 10.01, 10.04 | 3.32, 3.39 |
+| One label changed alone | 8.78, 8.41 | 1.96, 2.09 |
+
+The same build with the trial turned off gave 9.50 ms for the second row. The picture is the same to the
+byte, compared after a frame of each. The trial is not in uwui:
+[SlimeEngine's debt](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/debt.md) holds it.
+
+### What they say
+
+- **The editor's window holds its budget three times over without signals.** Its lists that build only
+  the rows that show do that. Speed on this machine is no reason for a new contract.
+- **The hidden texts come first**, two thirds of the large tree's frame, and are the cheapest to settle.
+- **What signals save**, the 1.2 to 1.3 ms of the panel built again, is an eighth of that frame today, and
+  40 % of it once hidden texts are left out.
+- **Then come the walks over every element**: styles converted, rounding, places and gathering, about
+  1.2 ms of the 2.0 left when one label changes alone.
+- **What the GPU is sent costs the processor little here**: 114 kB for 3,178 items. Sending only what
+  changed is to be judged on the GPU's time and power.
+
+Not measured: a modest laptop, where the same work takes several times longer; the GPU's time and
+power for a window drawn whole at each frame.
