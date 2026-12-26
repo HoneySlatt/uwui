@@ -17,10 +17,14 @@ What is being worked on now. Direction beyond it: [`ROADMAP.md`](ROADMAP.md).
 - The stages to the 1.0 were designed again with the owner on 2026-12-24: [the
   roadmap](ROADMAP.md#4-stages), [ADR-0353](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0353-uwuis-1-0-for-the-owners-projects-linux-windows-and-android-phones-what-waits-what-is-withdrawn.md)
   to [ADR-0357](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0357-screens-written-in-rust-in-files-for-games-interfaces-from-uwuis-second-stage.md).
-- SlimeEngine's E1, the element's contract, designed before M6d.10a on a prototype thrown away,
-  writes here too: what the rivals do on a program's own widgets, an item's state kept by its key
-  and drawing again only what changed, in the [survey](survey-writing-an-application.md); its
-  prototype's figures in [`measurements.md`](measurements.md)
+- SlimeEngine's E1, the element's contract, designed before M6d.10a on a prototype thrown away and
+  cut in three
+  ([ADR-0388](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/adr/0388-e1-cut-in-three-centred-on-what-is-wrong-today-speed-measured-only.md)),
+  writes here too. Done, by E1a: what others do, in the
+  [survey](survey-writing-an-application.md#11-what-an-element-is-a-programs-widget-an-items-identity-what-is-drawn-again),
+  and where a frame's time goes, in
+  [`measurements.md`](measurements.md#one-value-of-the-inspector-changed-2026-12-26). Next, by E1b and
+  E1c: the prototype's figures
   ([ADR-0294](https://github.com/HoneySlatt/SlimeEngine/blob/main/docs/adr/0294-the-elements-contract-designed-by-e1-before-m6d10-on-a-prototype-thrown-away.md)).
 - Then here: what the move needs decided at SlimeEngine's M6d.10a, its crates' names and CI among
   them; then its code, at M6d.11, which keeps the logo already in `logo/` rather than the copy in

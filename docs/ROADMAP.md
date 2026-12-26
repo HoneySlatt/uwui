@@ -356,8 +356,8 @@ the renderer, and styles.
 GPUI and gpui-kit, in Rust. Its milestones are cut on E1's figures, at SlimeEngine's M6d.10b.
 
 - The element's contract that E1 designs: a widget that a program writes can do all that uwui's own can;
-  uwui's 28 widgets moved onto it. An item's state follows its key; a change draws again only what it touches, the
-  display list kept across frames.
+  uwui's own widgets moved onto it. An item's state follows its key; a change draws again only what it touches.
+  The contract leaves room to keep the display list across frames, which E1's figures say whether to build.
 - An application started in one call, `uwui::run`, under an attribute that writes each platform's entry,
   from the one crate that an application names, its *facade*; the engine and libraries of components
   name the core. Each root given its target and its look, replaced while it runs with its state kept;

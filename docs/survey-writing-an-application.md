@@ -629,7 +629,7 @@ Saving power and running on battery, read for M6d.1d2b2, are in
 ## 11. What an element is: a program's widget, an item's identity, what is drawn again
 
 Read on 2026-12-26 for SlimeEngine's milestone E1a, which prepares the contract of uwui's elements
-([ADR-0294](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/adr/0294-the-elements-contract-designed-by-e1-before-m6d10-on-a-prototype-thrown-away.md)).
+([ADR-0388](https://github.com/Slime-Corp/SlimeEngine/blob/main/docs/adr/0388-e1-cut-in-three-centred-on-what-is-wrong-today-speed-measured-only.md)).
 Nothing was built or run. *Read* marks what was understood from the code and that no document says.
 
 | Reference | Version read |
@@ -648,6 +648,8 @@ Nothing was built or run. *Read* marks what was understood from the code and tha
 | [React](https://github.com/facebook/react) | 19.3.0 at `599f5cd`, 2026-12-24 |
 | [Solid](https://github.com/solidjs/solid) | 2.0.6 at `46286ec`, 2026-12-26 |
 | The web: [HTML](https://github.com/whatwg/html), [DOM](https://github.com/whatwg/dom), [CSS](https://github.com/w3c/csswg-drafts) | `dfb63a4` and `b86566b`, 2026-12-21; `bc1a616`, 2026-12-25 |
+| [Chromium](https://github.com/chromium/chromium), for its drawing and its tree of accessibility | `890f6a8`, 2026-12-26 |
+| [ProseMirror](https://github.com/ProseMirror/prosemirror-view), for elements in a text | 1.41.7 at `ca4c78e`, 2026-04-01 |
 | [Qt Quick](https://github.com/qt/qtdeclarative) | 6.14.0 alpha 1 at `813ad5f`, 2026-12-23 |
 | [WPF](https://github.com/dotnet/wpf), [WinUI](https://github.com/microsoft/microsoft-ui-xaml), [Avalonia](https://github.com/AvaloniaUI/Avalonia) | `6bdc37e`, 2026-12-21; `340ddcd`, 2026-12-26; `81d41d1`, 2026-12-25 |
 
@@ -706,31 +708,37 @@ Nothing was built or run. *Read* marks what was understood from the code and tha
   [WPF][wvsp], [WinUI][wvm], and GPUI's list, [if the program gives it the focus's handle][gl].
 - Lost: Masonry, which says so ["continuing to type will stop working"][mvs]; Qt, but for its current
   item; egui, whose focus drops when its widget is not drawn.
-- Elsewhere, no protection was found.
+- On the web, a row skipped by `content-visibility: auto` stays while [it holds the focus][cvis].
+- In Floem, Slint, Makepad and Solid, no protection was found in the files read.
 
 **Once its row moves:** the web needed a new operation, `moveBefore`, which [runs none of the steps of
-a removal][dom], so that the focus stays; React has it [behind a flag that is off][rf], Solid
+a removal][dom], so that the focus stays, though a selection inside likely collapses (*read*); React has it [behind a flag that is off][rf], Solid
 [uses it][sr]. WinUI's own observable list has no move: a removal then an insertion [lose the focus
-and the selection][wir]. No reference says what an input method's composition or a field's undo become when a
-row moves.
+and the selection][wir]. The undo of a field follows its state in Flutter, Iced and egui (*read*), and Compose
+[saves it][ctfs] by the row's key. What an input method's composition becomes when its row moves was
+found nowhere; it was not looked for in WPF's and WinUI's code.
 
-**When the focus leaves**, Compose and Qt commit the composition; Flutter clears its mark and keeps the
-text.
+**When the focus leaves**, [Compose][ctfd] and [Qt][qda] commit the composition; Flutter [clears its
+mark][fet] and keeps the text.
 
 ### What is drawn again, and the meaning
 
-- **Kinds of change.** Flutter, Compose, Masonry, Floem and WPF tell apart measure or layout, drawing,
-  and meaning, each marked by itself. Masonry adds a pass for what only moves.
-- **What is kept.** Flutter's and Compose's layers, at boundaries that the author chooses; Masonry's
-  drawing of each widget, without a choice of the author's; Qt's batches on the GPU, a move of which
-  changes a matrix alone; Chromium's items.
-- **What the GPU draws again.** The whole window: GPUI, Masonry, Floem, Iced on wgpu. Only what is
-  damaged: Slint, three rectangles at most; Flutter on Metal; Chromium; Makepad on Vulkan and GLES,
-  [if the program asks][mkd].
-- **Meaning is made apart from drawing**, and only when something reads it, in Masonry, Floem, Slint,
-  Flutter, Compose and Chromium. GPUI and Makepad make it as they draw.
+- **Kinds of change.** [Flutter][fobj], [Compose][cnk], [Masonry][mpass] and [Floem][fv] tell apart
+  layout, drawing and meaning, each marked by itself; [WPF][wmeta], measure, placing and drawing.
+  Masonry adds a pass for what only moves.
+- **What is kept.** [Flutter's][fbasic] and [Compose's][cgm] layers, at boundaries that the author
+  chooses; Masonry's [drawing of each widget][mpaint], without a choice of the author's; [Qt's
+  batches][qsg] on the GPU, a move of which changes a matrix alone; [Chromium's items][chp].
+- **What the GPU draws again.** The whole window: [GPUI][gwgpu], [Masonry][mpaint],
+  [Floem][fpaint], [Iced on wgpu][iwgpu]. Only what is damaged: [Slint][spart], three rectangles at
+  most; [Flutter on Metal][fmetal]; [Chromium][chpp]; Makepad on Vulkan and GLES, [if the program
+  asks][mkd].
+- **Meaning is made apart from drawing** in [Masonry][ma11y], [Floem][fa11y], [Slint][sa11y],
+  [Flutter][fobj], [Compose][cacc] and [Chromium][cha11y]; in all but Slint and Chromium, where it was
+  not checked, only when something reads it. [GPUI][ga] and [Makepad][mka] make it as they draw.
 
-**A cache that loses the meaning is a real bug, met more than once:**
+**A meaning lost or out of date is a real bug, by more than one way.** A cache of the drawing took the
+meaning with it in GPUI; elsewhere, a meaning made apart was not made again:
 
 - GPUI: [views drawn from the cache drop their nodes][g200], and the focus falls back to the window.
   Open. Since 2026-12-18 GPUI [turns its cache off while a screen reader reads][g648]: right, but no
@@ -739,50 +747,56 @@ text.
   longer visible, [though they still show][fov], as documented.
 - Floem: a widget whose state changes outside a signal must say so, ["or the stream keeps the old
   node"][fv].
-- Qt: a grid that recycles its items kept those gone, fixed (QTBUG-100866).
+- Qt: a grid that recycles its items kept those gone, fixed ([QTBUG-100866][qbug]).
 
-The only figures found are GPUI's own, on a Core i5-14600K, without a window: its new records take a
-blinking caret from 1.68 to 1.55 ms, and a whole refresh from 2.54 to 2.67 ms ([PR 648][g648]).
+The only figures found of what keeping a drawing saves are GPUI's own, on a Core i5-14600K, without a
+window ([PR 648][g648]): on a dense tree, one leaf that changes from 5.65 to 1.43 ms, rows that reorder
+from 5.73 to 1.50, a row hovered from 6.19 to 3.09. A blinking caret gains less, from 1.68 to 1.55 ms,
+and a whole refresh loses, from 2.54 to 2.67.
 
 ### Harder shapes
 
-- **Rows of any height.** All estimate from the mean of the rows seen, and most keep the first row
-  that shows in place while they correct. gpui-kit refuses to: it [asks every size first][gkv], since
+- **Rows of any height.** Most estimate from the mean of the rows seen: [Masonry][mvs],
+  [Slint][srep], [Makepad][mpl], [Flutter][fsliver], [Compose][clls], [SwiftUI][a321], WPF and WinUI.
+  Compose and SwiftUI keep the first row that shows in place while they correct. GPUI's list takes the
+  program's hints, and Iced builds every row. gpui-kit refuses to estimate: it [asks every size first][gkv], since
   "scroll position drifts".
 - **A selection beyond the rows built.** The program or a model beside the list holds it: SwiftUI's set
   of identities, Qt's `QItemSelectionModel`, WinUI's ranges of indices. Makepad's list holds [an item
   and a character][mpl] and applies them to rows built later. Compose says that text not built is [not
   copied][csel].
-- **Several focuses.** One for each window everywhere; Qt has [a comment that waits for
-  it][qda]. No reference has two persons in one window.
+- **Several focuses.** One for each window, or fewer: one for the whole application in Makepad, for the
+  whole desktop in WPF's keyboard. Qt has [a comment that waits for several][qda]. Two persons in one
+  window were found nowhere; WinUI's were not looked for.
 - **Clips, masks and slants.** On the web a clip stops the pointer and [a mask does not][mask]. GPUI,
   Masonry and Iced clip by rectangles alone. Compose and Qt give screen readers the straight box around
   a slanted element. Slint moves its corner and keeps its size.
 - **An element in a line that is typed in.** Flutter's fields take some, ProseMirror's are the DOM's;
   gpui-kit has [one unit, edited once the composition has ended][gki]. None was found to say
   what an input method sees beside it.
-- **An overlay.** Flutter's and Masonry's belong to an element and never outlive it; Floem's and React's
-  stay children of their owner though they show elsewhere.
+- **An overlay.** [Flutter's][fov] and [Masonry's][mctx] belong to an element and never outlive it;
+  [Floem's][fover] and [React's][rport] stay children of their owner though they show elsewhere.
 
 ### When something ends or fails
 
 - **A signal disposed, read:** Floem [panics][fd], and gives an option by `try_get`; Solid gives [the last
   value][scv]; QML gives `undefined`. A late write is dropped in silence by React and Masonry.
-- **A panic or an exception in a widget:** React takes away the part under the nearest boundary, or the
-  whole root; Flutter puts an error in the widget's place; Compose throws again; Qt forbids it. No
-  Rust reference was found to catch one.
+- **A panic or an exception in a widget:** React [takes away][rcomp] the part under the nearest
+  boundary, or the whole root; Flutter puts [an error in the widget's place][ffw]; Compose [throws
+  again][crec]; Qt [forbids it][qloop]. None was found to be caught in the files read of the Rust
+  references.
 
 ### What it tells the contract
 
 - One trait for uwui's widgets and a program's is proven: Masonry's and Iced's live on it.
 - Keyed children of meaning, drawn by one widget, their actions coming back to it, are proven by
   Makepad and Flutter.
-- Holding the row that has the focus is what the best do. None says what becomes of a composition or of
-  the undo when a row moves: uwui must decide by itself, and test it.
+- Holding the row that has the focus is what the best do. None was found to say what becomes of a
+  composition when its row moves: uwui must decide by itself, and test it.
 - Equal keys said in debug alone are found late. An error in every build stops a program for
   a fault of its data; a message in every build does neither.
-- Meaning computed from the tree, apart from what drawing keeps, avoids a bug that three references
-  met.
+- Two faults are to be avoided, not one. Meaning apart from what drawing keeps avoids GPUI's. Knowing
+  what the meaning read, so that it is made again when that changes, avoids Flutter's and Floem's.
 
 [mw]: https://github.com/linebender/xilem/blob/f604ac1e2cc751a6aa4eeb8b8beb71456447ec0b/masonry_core/src/core/widget.rs#L140
 [ge]: https://github.com/zed-industries/gpui/blob/83bc9bcf52bcab021ee3509f0a0651ea7cf74072/crates/gpui/src/element.rs
@@ -832,6 +846,40 @@ blinking caret from 1.68 to 1.55 ms, and a whole refresh from 2.54 to 2.67 ms ([
 [gki]: https://github.com/longbridge/gpui-kit/blob/694c9733ec2b6d28ca06ad2b436ef51ffa0cef98/crates/base/src/input/base/inline_tokens.rs#L190
 [fd]: https://github.com/lapce/floem/blob/b4f4b18a5e34eee53b224bbb66398cbd55f0d4f0/crates/reactive/src/diagnostics.rs#L124
 [scv]: https://github.com/solidjs/solid/blob/46286ec03fe795aa5707bcc2c10606af5c2e815b/packages/signals/src/core/core.ts#L1667
+[cvis]: https://github.com/w3c/csswg-drafts/blob/bc1a6162d4b403fdb9a9d389b50c83b613d4ef0e/css-contain-2/Overview.bs#L2051
+[ctfs]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/text/input/TextFieldState.kt#L682
+[ctfd]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/text/input/internal/TextFieldDecoratorModifier.kt#L236
+[fobj]: https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/packages/flutter/lib/src/rendering/object.dart
+[cnk]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/ui/ui/src/commonMain/kotlin/androidx/compose/ui/node/NodeKind.kt#L333
+[mpass]: https://github.com/linebender/xilem/blob/f604ac1e2cc751a6aa4eeb8b8beb71456447ec0b/masonry_core/src/doc/pass_system.md
+[wmeta]: https://github.com/dotnet/wpf/blob/6bdc37ecaa75215588bf41ee80704df115756be8/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/FrameworkPropertyMetadata.cs#L21
+[fbasic]: https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/packages/flutter/lib/src/widgets/basic.dart#L7532
+[cgm]: https://developer.android.com/develop/ui/compose/graphics/draw/modifiers
+[mpaint]: https://github.com/linebender/xilem/blob/f604ac1e2cc751a6aa4eeb8b8beb71456447ec0b/masonry_core/src/passes/paint.rs#L45
+[qsg]: https://github.com/qt/qtdeclarative/blob/813ad5f45f0a48cb9d2bc659fb5a25a1ca18ccc5/src/quick/doc/src/concepts/visualcanvas/scenegraph.qdoc#L875
+[chp]: https://github.com/chromium/chromium/blob/890f6a836b078c88a1c01c7118c0443c6c3cc04c/third_party/blink/renderer/core/paint/README.md
+[chpp]: https://github.com/chromium/chromium/blob/890f6a836b078c88a1c01c7118c0443c6c3cc04c/third_party/blink/renderer/platform/graphics/paint/README.md
+[cha11y]: https://github.com/chromium/chromium/blob/890f6a836b078c88a1c01c7118c0443c6c3cc04c/docs/accessibility/browser/how_a11y_works_2.md
+[gwgpu]: https://github.com/zed-industries/gpui/blob/83bc9bcf52bcab021ee3509f0a0651ea7cf74072/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
+[fpaint]: https://github.com/lapce/floem/blob/b4f4b18a5e34eee53b224bbb66398cbd55f0d4f0/src/paint/mod.rs#L206
+[iwgpu]: https://github.com/iced-rs/iced/blob/1778a675d3183f40c2e7cc2ab3234fe03cdba734/wgpu/src/lib.rs#L412
+[spart]: https://github.com/slint-ui/slint/blob/1c70a2ec4787f7a3e8f278faa15f2637b70807b1/internal/core/partial_renderer.rs#L9
+[fmetal]: https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/engine/src/flutter/shell/gpu/gpu_surface_metal_impeller.mm#L145
+[ma11y]: https://github.com/linebender/xilem/blob/f604ac1e2cc751a6aa4eeb8b8beb71456447ec0b/masonry_core/src/passes/accessibility.rs
+[fa11y]: https://github.com/lapce/floem/blob/b4f4b18a5e34eee53b224bbb66398cbd55f0d4f0/src/accessibility.rs#L132
+[sa11y]: https://github.com/slint-ui/slint/blob/1c70a2ec4787f7a3e8f278faa15f2637b70807b1/internal/core/accessibility/accesskit_tree.rs#L8
+[cacc]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/ui/ui/src/androidMain/kotlin/androidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat.android.kt#L305
+[qbug]: https://qt-project.atlassian.net/browse/QTBUG-100866
+[srep]: https://github.com/slint-ui/slint/blob/1c70a2ec4787f7a3e8f278faa15f2637b70807b1/internal/core/model/repeater.rs#L763
+[fsliver]: https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/packages/flutter/lib/src/widgets/sliver.dart#L1129
+[clls]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/lazy/LazyListState.kt#L430
+[a321]: https://developer.apple.com/videos/play/wwdc2026/321/
+[fover]: https://github.com/lapce/floem/blob/b4f4b18a5e34eee53b224bbb66398cbd55f0d4f0/src/views/overlay.rs
+[rport]: https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react-dom/createPortal.md
+[rcomp]: https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/Component.md
+[ffw]: https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/packages/flutter/lib/src/widgets/framework.dart#L5843
+[crec]: https://github.com/androidx/androidx/blob/baec1a2224f4776c726619546fdf561d8ea17fa0/compose/runtime/runtime/src/commonMain/kotlin/androidx/compose/runtime/Recomposer.kt#L832
+[qloop]: https://github.com/qt/qtbase/blob/466c39658ace54a0b1787e4fc78406cb72212efa/src/corelib/kernel/qeventloop.cpp#L187
 
 ## What stays open
 
@@ -847,7 +895,8 @@ blinking caret from 1.68 to 1.55 ms, and a whole refresh from 2.54 to 2.67 ms ([
 - Not checked in a primary source: Flutter 3.35's date; Compose Hot Reload's changes supported in
   its current version; how GPUI's reload handles a changed type; whether SwiftUI's previews keep
   state; how Dioxus's signals behave across a patch.
-- For section 11, not found in what was read: an input method beside an element in a line; the box that
+- For section 11, an input method beside an element in a line, or in a row that moves, was found
+  nowhere, and was not looked for in WPF, WinUI nor the browsers' own code. Not found in what was read: the box that
   Masonry, Floem, GPUI and SwiftUI give screen readers for a slanted element; how Compose and SwiftUI
   behave once state whose owner left is read. Bugs of accessibility were searched by title alone in
   Masonry, Slint, Makepad and Floem, and not at all in Compose and SwiftUI.
